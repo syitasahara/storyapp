@@ -2,31 +2,37 @@ import { favoriteDB } from "../../utils/favorite-db.js";
 import { showFormattedDate } from "../../utils/ui-helpers.js";
 
 export default class FavoriteStoriesPage {
-    constructor() {
-        this.favoriteStories = [];
-    }
+  constructor() {
+    this.favoriteStories = [];
+  }
 
-    async render() {
-        try {
-            this.favoriteStories = await favoriteDB.getFavorites();
-            
-            return `
+  async render() {
+    try {
+      this.favoriteStories = await favoriteDB.getFavorites();
+
+      return `
                 <section class="favorite-stories-page">
                     <div class="container">
                         <div class="page-header">
                             <h1>❤️ Cerita Favorit Saya</h1>
                             <p>Kumpulan cerita yang telah Anda tandai sebagai favorit</p>
-                            ${this.favoriteStories.length > 0 ? `
+                            ${
+                              this.favoriteStories.length > 0
+                                ? `
                                 <div class="favorites-stats">
                                     <span class="stats-badge">${this.favoriteStories.length} cerita favorit</span>
                                     <button class="btn btn-outline btn-sm" id="clear-all-favorites">
                                         🗑️ Hapus Semua
                                     </button>
                                 </div>
-                            ` : ''}
+                            `
+                                : ""
+                            }
                         </div>
                         
-                        ${this.favoriteStories.length === 0 ? `
+                        ${
+                          this.favoriteStories.length === 0
+                            ? `
                             <div class="empty-state">
                                 <div class="empty-icon">❤️</div>
                                 <h2>Belum Ada Cerita Favorit</h2>
@@ -36,22 +42,28 @@ export default class FavoriteStoriesPage {
                                     <a href="#/stories" class="btn btn-primary">📖 Jelajahi Cerita</a>
                                 </div>
                             </div>
-                        ` : `
+                        `
+                            : `
                             <div class="favorites-grid">
-                                ${this.favoriteStories.map(favorite => this.createFavoriteCard(favorite)).join('')}
+                                ${this.favoriteStories
+                                  .map((favorite) =>
+                                    this.createFavoriteCard(favorite)
+                                  )
+                                  .join("")}
                             </div>
-                        `}
+                        `
+                        }
                     </div>
                 </section>
             `;
-        } catch (error) {
-            console.error('Error loading favorite stories:', error);
-            return this.getErrorPage();
-        }
+    } catch (error) {
+      console.error("Error loading favorite stories:", error);
+      return this.getErrorPage();
     }
+  }
 
-    getErrorPage() {
-        return `
+  getErrorPage() {
+    return `
             <section class="favorite-stories-page">
                 <div class="container">
                     <div class="error-state">
@@ -66,62 +78,87 @@ export default class FavoriteStoriesPage {
                 </div>
             </section>
         `;
-    }
+  }
 
-    createFavoriteCard(favorite) {
-        const story = favorite.storyData || favorite;
-        const truncatedDescription = story.description.length > 120 
-            ? story.description.substring(0, 120) + '...' 
-            : story.description;
+  createFavoriteCard(favorite) {
+    const story = favorite.storyData || favorite;
+    const truncatedDescription =
+      story.description.length > 120
+        ? story.description.substring(0, 120) + "..."
+        : story.description;
 
-        return `
+    return `
             <article class="favorite-card" data-story-id="${story.id}">
                 <div class="favorite-header">
-                    <button class="btn-remove-favorite" data-story-id="${story.id}" 
+                    <button class="btn-remove-favorite" data-story-id="${
+                      story.id
+                    }" 
                             aria-label="Hapus dari favorit" title="Hapus dari favorit">
                         ❌
                     </button>
                 </div>
                 
                 <a href="#/stories/${story.id}" class="favorite-content">
-                    ${story.photoUrl ? `
+                    ${
+                      story.photoUrl
+                        ? `
                         <div class="favorite-image">
-                            <img src="${story.photoUrl}" alt="${this.escapeHtml(story.name)}" loading="lazy">
+                            <img src="${story.photoUrl}" alt="${this.escapeHtml(
+                            story.name
+                          )}" loading="lazy">
                             <div class="favorite-overlay">❤️ Favorit</div>
-                            ${story.lat && story.lon ? '<span class="location-badge">📍</span>' : ''}
+                            ${
+                              story.lat && story.lon
+                                ? '<span class="location-badge">📍</span>'
+                                : ""
+                            }
                         </div>
-                    ` : `
+                    `
+                        : `
                         <div class="favorite-image placeholder">
                             <div class="image-placeholder">📖</div>
                             <div class="favorite-overlay">❤️ Favorit</div>
-                            ${story.lat && story.lon ? '<span class="location-badge">📍</span>' : ''}
+                            ${
+                              story.lat && story.lon
+                                ? '<span class="location-badge">📍</span>'
+                                : ""
+                            }
                         </div>
-                    `}
+                    `
+                    }
                     
                     <div class="favorite-info">
-                        <h3 class="favorite-title">${this.escapeHtml(story.name)}</h3>
-                        <p class="favorite-description">${this.escapeHtml(truncatedDescription)}</p>
+                        <h3 class="favorite-title">${this.escapeHtml(
+                          story.name
+                        )}</h3>
+                        <p class="favorite-description">${this.escapeHtml(
+                          truncatedDescription
+                        )}</p>
                         
                         <div class="favorite-meta">
-                            <span class="favorite-date">${showFormattedDate(story.createdAt)}</span>
-                            <span class="added-date">Ditambahkan: ${showFormattedDate(favorite.createdAt)}</span>
+                            <span class="favorite-date">${showFormattedDate(
+                              story.createdAt
+                            )}</span>
+                            <span class="added-date">Ditambahkan: ${showFormattedDate(
+                              favorite.createdAt
+                            )}</span>
                         </div>
                     </div>
                 </a>
             </article>
         `;
-    }
+  }
 
-    async afterRender() {
-        this.loadCSS();
-        this.setupEventListeners();
-    }
+  async afterRender() {
+    this.loadCSS();
+    this.setupEventListeners();
+  }
 
-    loadCSS() {
-        if (!document.querySelector('#favorite-styles')) {
-            const style = document.createElement('style');
-            style.id = 'favorite-styles';
-            style.textContent = `
+  loadCSS() {
+    if (!document.querySelector("#favorite-styles")) {
+      const style = document.createElement("style");
+      style.id = "favorite-styles";
+      style.textContent = `
                 .favorite-stories-page {
                     padding: 2rem 0;
                     min-height: 70vh;
@@ -360,168 +397,175 @@ export default class FavoriteStoriesPage {
                     to { opacity: 0; transform: scale(0.8); }
                 }
             `;
-            document.head.appendChild(style);
+      document.head.appendChild(style);
+    }
+  }
+
+  setupEventListeners() {
+    this.setupRemoveFavoriteButtons();
+    this.setupClearAllButton();
+    this.setupRetryButton();
+  }
+
+  setupRemoveFavoriteButtons() {
+    const removeButtons = document.querySelectorAll(".btn-remove-favorite");
+    removeButtons.forEach((button) => {
+      button.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const storyId = button.dataset.storyId;
+        await this.removeFavorite(storyId, button);
+      });
+    });
+  }
+
+  setupClearAllButton() {
+    const clearAllBtn = document.getElementById("clear-all-favorites");
+    if (clearAllBtn) {
+      clearAllBtn.addEventListener("click", async () => {
+        if (
+          confirm(
+            "Apakah Anda yakin ingin menghapus semua cerita dari favorit?"
+          )
+        ) {
+          await this.clearAllFavorites();
         }
+      });
     }
+  }
 
-    setupEventListeners() {
-        this.setupRemoveFavoriteButtons();
-        this.setupClearAllButton();
-        this.setupRetryButton();
+  setupRetryButton() {
+    const retryBtn = document.getElementById("retry-load");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", async () => {
+        await this.reloadPage();
+      });
     }
+  }
 
-    setupRemoveFavoriteButtons() {
-        const removeButtons = document.querySelectorAll('.btn-remove-favorite');
-        removeButtons.forEach(button => {
-            button.addEventListener('click', async (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                
-                const storyId = button.dataset.storyId;
-                await this.removeFavorite(storyId, button);
-            });
-        });
+  async removeFavorite(storyId, button) {
+    try {
+      button.disabled = true;
+      button.innerHTML = "⏳";
+
+      await favoriteDB.removeFavorite(storyId);
+
+      // Remove card with animation
+      const card = button.closest(".favorite-card");
+      card.style.animation = "fadeOut 0.3s ease";
+
+      setTimeout(() => {
+        card.remove();
+        this.updateEmptyState();
+        this.showToast("Cerita dihapus dari favorit", "success");
+      }, 300);
+    } catch (error) {
+      console.error("Error removing favorite:", error);
+      this.showToast("Gagal menghapus dari favorit", "error");
+      button.disabled = false;
+      button.innerHTML = "❌";
     }
+  }
 
-    setupClearAllButton() {
-        const clearAllBtn = document.getElementById('clear-all-favorites');
-        if (clearAllBtn) {
-            clearAllBtn.addEventListener('click', async () => {
-                if (confirm('Apakah Anda yakin ingin menghapus semua cerita dari favorit?')) {
-                    await this.clearAllFavorites();
-                }
-            });
-        }
+  async clearAllFavorites() {
+    try {
+      await favoriteDB.clearFavorites();
+
+      // Remove all cards with animation
+      const cards = document.querySelectorAll(".favorite-card");
+      cards.forEach((card, index) => {
+        setTimeout(() => {
+          card.style.animation = "fadeOut 0.3s ease";
+          setTimeout(() => card.remove(), 300);
+        }, index * 100);
+      });
+
+      setTimeout(() => {
+        this.updateEmptyState();
+        this.showToast("Semua favorit berhasil dihapus", "success");
+      }, cards.length * 100 + 300);
+    } catch (error) {
+      console.error("Error clearing favorites:", error);
+      this.showToast("Gagal menghapus semua favorit", "error");
     }
+  }
 
-    setupRetryButton() {
-        const retryBtn = document.getElementById('retry-load');
-        if (retryBtn) {
-            retryBtn.addEventListener('click', async () => {
-                await this.reloadPage();
-            });
-        }
-    }
-
-    async removeFavorite(storyId, button) {
-        try {
-            button.disabled = true;
-            button.innerHTML = '⏳';
-            
-            await favoriteDB.removeFavorite(storyId);
-            
-            // Remove card with animation
-            const card = button.closest('.favorite-card');
-            card.style.animation = 'fadeOut 0.3s ease';
-            
-            setTimeout(() => {
-                card.remove();
-                this.updateEmptyState();
-                this.showToast('Cerita dihapus dari favorit', 'success');
-            }, 300);
-            
-        } catch (error) {
-            console.error('Error removing favorite:', error);
-            this.showToast('Gagal menghapus dari favorit', 'error');
-            button.disabled = false;
-            button.innerHTML = '❌';
-        }
-    }
-
-    async clearAllFavorites() {
-        try {
-            await favoriteDB.clearFavorites();
-            
-            // Remove all cards with animation
-            const cards = document.querySelectorAll('.favorite-card');
-            cards.forEach((card, index) => {
-                setTimeout(() => {
-                    card.style.animation = 'fadeOut 0.3s ease';
-                    setTimeout(() => card.remove(), 300);
-                }, index * 100);
-            });
-            
-            setTimeout(() => {
-                this.updateEmptyState();
-                this.showToast('Semua favorit berhasil dihapus', 'success');
-            }, cards.length * 100 + 300);
-            
-        } catch (error) {
-            console.error('Error clearing favorites:', error);
-            this.showToast('Gagal menghapus semua favorit', 'error');
-        }
-    }
-
-    updateEmptyState() {
-        const grid = document.querySelector('.favorites-grid');
-        if (grid && grid.children.length === 0) {
-            grid.parentElement.innerHTML = `
+  updateEmptyState() {
+    const grid = document.querySelector(".favorites-grid");
+    if (grid && grid.children.length === 0) {
+      grid.parentElement.innerHTML = `
                 <div class="empty-state">
-                    <div class="empty-icon">❤️</div>
                     <h2>Belum Ada Cerita Favorit</h2>
                     <p>Anda belum menambahkan cerita apa pun ke favorit.</p>
                     <p>Jelajahi cerita dan tambahkan yang Anda sukai ke favorit!</p>
                     <div class="empty-actions">
-                        <a href="#/stories" class="btn btn-primary">📖 Jelajahi Cerita</a>
+                        <a href="#/stories" class="btn btn-primary">Jelajahi Cerita</a>
                     </div>
                 </div>
             `;
-        }
     }
+  }
 
-    async reloadPage() {
-        const container = document.querySelector('.favorite-stories-page .container');
-        container.innerHTML = '<div class="loading-message">Memuat ulang...</div>';
-        
-        // Re-render the page
-        setTimeout(async () => {
-            try {
-                container.innerHTML = await this.render();
-                this.afterRender();
-            } catch (error) {
-                console.error('Failed to reload page:', error);
-                container.innerHTML = this.getErrorPage();
-            }
-        }, 500);
-    }
+  async reloadPage() {
+    const container = document.querySelector(
+      ".favorite-stories-page .container"
+    );
+    container.innerHTML = '<div class="loading-message">Memuat ulang...</div>';
 
-    showToast(message, type = 'info') {
-        const existingToasts = document.querySelectorAll('.toast-message');
-        existingToasts.forEach(toast => toast.remove());
-        
-        const toast = document.createElement('div');
-        toast.className = `toast-message toast-${type}`;
-        toast.textContent = message;
-        
-        Object.assign(toast.style, {
-            position: 'fixed',
-            top: '20px',
-            right: '20px',
-            background: type === 'success' ? '#10b981' : 
-                       type === 'error' ? '#ef4444' : '#3b82f6',
-            color: 'white',
-            padding: '1rem 1.5rem',
-            borderRadius: '8px',
-            zIndex: '10000',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
-        });
-        
-        document.body.appendChild(toast);
-        
-        setTimeout(() => {
-            if (toast.parentNode) {
-                toast.remove();
-            }
-        }, 3000);
-    }
+    // Re-render the page
+    setTimeout(async () => {
+      try {
+        container.innerHTML = await this.render();
+        this.afterRender();
+      } catch (error) {
+        console.error("Failed to reload page:", error);
+        container.innerHTML = this.getErrorPage();
+      }
+    }, 500);
+  }
 
-    escapeHtml(unsafe) {
-        if (!unsafe) return "";
-        return unsafe
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
-    }
+  showToast(message, type = "info") {
+    const existingToasts = document.querySelectorAll(".toast-message");
+    existingToasts.forEach((toast) => toast.remove());
+
+    const toast = document.createElement("div");
+    toast.className = `toast-message toast-${type}`;
+    toast.textContent = message;
+
+    Object.assign(toast.style, {
+      position: "fixed",
+      top: "20px",
+      right: "20px",
+      background:
+        type === "success"
+          ? "#10b981"
+          : type === "error"
+          ? "#ef4444"
+          : "#3b82f6",
+      color: "white",
+      padding: "1rem 1.5rem",
+      borderRadius: "8px",
+      zIndex: "10000",
+      boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+    });
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+      if (toast.parentNode) {
+        toast.remove();
+      }
+    }, 3000);
+  }
+
+  escapeHtml(unsafe) {
+    if (!unsafe) return "";
+    return unsafe
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
 }

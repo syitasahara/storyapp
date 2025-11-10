@@ -8,7 +8,7 @@ export default class StoriesPage {
         this.currentPage = 1;
         this.hasMore = true;
         this.withLocation = false;
-        this.favoriteStatus = {}; // { storyId: boolean }
+        this.favoriteStatus = {}; 
     }
 
     async render() {

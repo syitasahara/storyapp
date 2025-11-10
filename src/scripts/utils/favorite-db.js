@@ -21,7 +21,6 @@ class FavoriteDB {
             request.onupgradeneeded = (event) => {
                 const db = event.target.result;
                 
-                // Create store if doesn't exist
                 if (!db.objectStoreNames.contains(STORE_NAME)) {
                     const store = db.createObjectStore(STORE_NAME, { keyPath: 'storyId' });
                     store.createIndex('createdAt', 'createdAt', { unique: false });
@@ -135,5 +134,4 @@ class FavoriteDB {
     }
 }
 
-// Export singleton instance
 export const favoriteDB = new FavoriteDB();
