@@ -30,6 +30,20 @@ export function setupDrawer() {
       drawerButton.setAttribute("aria-expanded", isExpanded);
       drawerButton.innerHTML = isExpanded ? "✕" : "☰";
     });
+
+    // Close drawer when a navigation link is clicked (mobile friendly)
+    const navLinks = navigationDrawer.querySelectorAll(".nav-link");
+    if (navLinks && navLinks.length) {
+      navLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          if (navigationDrawer.classList.contains("open")) {
+            navigationDrawer.classList.remove("open");
+            drawerButton.setAttribute("aria-expanded", "false");
+            drawerButton.innerHTML = "☰";
+          }
+        });
+      });
+    }
   }
 }
 
